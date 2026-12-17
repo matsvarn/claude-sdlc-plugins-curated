@@ -1,0 +1,20 @@
+{
+  "name": "superpowers",
+  "description": "Core skills library for Claude Code (TDD, debugging, verification, review) curated without SessionStart hooks and patched for offline/restricted environments.",
+  "version": "7.1.0-curated.1",
+  "author": {
+    "name": "Jesse Vincent",
+    "email": "jesse@fsck.com"
+  },
+  "homepage": "https://github.com/obra/superpowers",
+  "repository": "https://github.com/obra/superpowers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ]
+}

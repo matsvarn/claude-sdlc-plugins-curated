@@ -1,0 +1,26 @@
+{
+  "name": "claude-sdlc-plugins-curated",
+  "owner": {
+    "name": "matsvarn"
+  },
+  "metadata": {
+    "description": "Curated hook-free Claude Code SDLC plugins for offline and restricted environments"
+  },
+  "plugins": [
+    {
+      "name": "egm",
+      "source": "./plugins/egm",
+      "description": "Google EGM v0.2.0 without egm-bootstrap"
+    },
+    {
+      "name": "superpowers",
+      "source": "./plugins/superpowers",
+      "description": "Superpowers v7.1.0 without SessionStart hook, patched for offline use"
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": "./plugins/mattpocock-skills",
+      "description": "17 tracker-free skills from mattpocock/skills (commit 0cf239c), patched for offline use"
+    }
+  ]
+}

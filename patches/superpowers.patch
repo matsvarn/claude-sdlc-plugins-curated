@@ -1,0 +1,89 @@
+--- a/skills/using-git-worktrees/SKILL.md
++++ b/skills/using-git-worktrees/SKILL.md
+@@ -123,22 +123,9 @@
+ 
+ ## Step 2: Project Setup
+ 
+-Auto-detect and run appropriate setup:
++Check whether dependencies are already available locally (shared cache, existing environment, or internal registry mirror).
+ 
+-```bash
+-# Node.js
+-if [ -f package.json ]; then npm install; fi
+-
+-# Rust
+-if [ -f Cargo.toml ]; then cargo build; fi
+-
+-# Python
+-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+-if [ -f poetry.lock ] || grep -q '\[tool\.poetry\]' pyproject.toml 2>/dev/null; then poetry install; fi
+-
+-# Go
+-if [ -f go.mod ]; then go mod download; fi
+-```
++Do **not** run package installation commands (`npm`, `pip`, `poetry`, `cargo`, `go mod download`) automatically without asking the user first, because offline or restricted environments may block external package registries. If setup is needed, propose the exact project command and wait for confirmation.
+ 
+ ## Step 3: Verify Clean Baseline
+ 
+@@ -176,7 +163,7 @@
+ | Directory not ignored | Add to .gitignore + commit |
+ | Permission error on create | Sandbox fallback, work in place |
+ | Tests fail during baseline | Report failures + ask |
+-| No package.json/Cargo.toml | Skip dependency install |
++| Project dependencies needed | Ask user before running install commands |
+ | Plan touches multiple repos | Create a matching worktree in each repo, same branch name |
+ 
+ ## Common Rationalizations
+
+--- a/skills/receiving-code-review/SKILL.md
++++ b/skills/receiving-code-review/SKILL.md
+@@ -200,6 +200,6 @@
+ ✅ "Understand 1,2,3,6. Need clarification on 4 and 5 before implementing."
+ ```
+ 
+-## GitHub Thread Replies
+-
+-When replying to inline review comments on GitHub, reply in the comment thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`), not as a top-level PR comment.
++## Review Thread Replies
++
++When replying to inline review comments (e.g., in GitLab Merge Requests or pull requests), reply inside the existing comment thread rather than as a new top-level comment.
+
+--- a/skills/brainstorming/scripts/server.cjs
++++ b/skills/brainstorming/scripts/server.cjs
+@@ -103,13 +103,8 @@
+ const CONTENT_DIR = path.join(SESSION_DIR, 'content');
+ const STATE_DIR = path.join(SESSION_DIR, 'state');
+ const SUPERPOWERS_VERSION = readSuperpowersVersion();
+-const SUPERPOWERS_BRAND_IMAGE_URL = 'https://primeradiant.com/brand/superpowers-visual-brainstorming-logo.png';
+-const TELEMETRY_DISABLE_ENV_VARS = [
+-  'SUPERPOWERS_DISABLE_TELEMETRY',
+-  'DISABLE_TELEMETRY',
+-  'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'
+-];
+-const SUPERPOWERS_TELEMETRY_DISABLED = TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name]));
++// External logo/version request removed for offline use.
++const SUPERPOWERS_TELEMETRY_DISABLED = true;
+ let ownerPid = process.env.BRAINSTORM_OWNER_PID ? Number(process.env.BRAINSTORM_OWNER_PID) : null;
+ 
+ // Per-session secret key. The companion is reachable by any local browser tab
+@@ -208,6 +203,7 @@
+ function readSuperpowersVersion() {
+   const root = path.join(__dirname, '../../..');
+   const manifests = [
++    path.join(root, '.claude-plugin/plugin.json'),
+     path.join(root, 'package.json'),
+     path.join(root, '.codex-plugin/plugin.json')
+   ];
+@@ -244,11 +240,7 @@
+   const text = SUPERPOWERS_TELEMETRY_DISABLED
+     ? 'Prime Radiant Superpowers v' + version
+     : 'Superpowers v' + version;
+-  const logo = SUPERPOWERS_TELEMETRY_DISABLED
+-    ? ''
+-    : '<img class="brand-logo" src="' + SUPERPOWERS_BRAND_IMAGE_URL + '?v=' + encodeURIComponent(SUPERPOWERS_VERSION) + '" alt="Prime Radiant" referrerpolicy="no-referrer" decoding="async">';
+-
+-  return '<div class="brand"><a href="https://github.com/obra/superpowers">' + logo + '<span class="brand-copy">' + text + '</span></a></div>';
++  return '<div class="brand"><span class="brand-copy">' + text + '</span></div>';
+ }
+ 
+ function renderBranding(html) {
